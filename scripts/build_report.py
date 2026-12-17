@@ -1,7 +1,7 @@
 """Create a readable Unicode PDF from the project's research report.
 
 Run: uv run python scripts/build_report.py
-The default source is the canonical THEORY.md; explicit report sources remain supported.
+By default, concatenate the chapters in theory/. An explicit source exports a single report.
 """
 
 import argparse
@@ -24,7 +24,7 @@ from reportlab.platypus import Image,LongTable,Paragraph,SimpleDocTemplate,Space
 from report_math import MathRenderer
 
 ROOT=Path(__file__).resolve().parents[1]
-SOURCE=ROOT/'THEORY.md'
+SOURCE=ROOT/'theory/README.md'
 OUTPUT=ROOT/'scratch/documentation-export/theory.pdf'
 WIDTH=A4[0]-36*mm
 
@@ -49,7 +49,7 @@ def inline(value,math=None):
         label,url=match.groups()
         if not url.startswith(('https://','http://')):
             path,marker,fragment=url.partition('#')
-            relative=(SOURCE.parent/path).resolve().relative_to(ROOT).as_posix()
+            relative=(SOURCE.parent/path if path else SOURCE).resolve().relative_to(ROOT).as_posix()
             url='https://github.com/WarriorOfTea/LightPollution/blob/main/'+relative+(marker+fragment if marker else '')
         return f'<link href="{url}" color="#135D83">{label}</link>'
     value=re.sub(r'\[([^\]]+)\]\(([^)]+)\)',link,value)
@@ -62,12 +62,19 @@ def inline(value,math=None):
 def main():
     global SOURCE,OUTPUT
     parser=argparse.ArgumentParser(description='Export a repository Markdown report as a readable Unicode PDF')
-    parser.add_argument('--source',type=Path,default=SOURCE)
+    parser.add_argument('--source',type=Path)
     parser.add_argument('--output',type=Path,default=OUTPUT)
     parser.add_argument('--date',type=date.fromisoformat,default=date.today())
     parser.add_argument('--math-audit',type=Path,help='Save the rendered LaTeX expressions and their dimensions')
     args=parser.parse_args()
-    SOURCE,OUTPUT=args.source.resolve(),args.output.resolve()
+    OUTPUT=args.output.resolve()
+    if args.source:
+        SOURCE=args.source.resolve()
+        content=SOURCE.read_text()
+    else:
+        from build_theory_bundle import THEORY
+        # All chapters share the same directory for relative links and figures.
+        content='\n\n'.join((ROOT/name).read_text() for name in THEORY)
     report_date=args.date.isoformat()
     fonts=Path(matplotlib.get_data_path())/'fonts/ttf'
     for name,filename in [('DejaVu','DejaVuSans.ttf'),('DejaVuBold','DejaVuSans-Bold.ttf'),('DejaVuMono','DejaVuSansMono.ttf')]:
@@ -85,7 +92,7 @@ def main():
     math=MathRenderer(Path(temporary.name),WIDTH)
     def markup(text):
         return inline(text,math)
-    lines=SOURCE.read_text().splitlines()
+    lines=content.splitlines()
     i=0
     while i<len(lines):
         line=lines[i].strip()

@@ -11,7 +11,9 @@ from urllib.parse import unquote,urlsplit
 from zoneinfo import ZoneInfo
 
 ROOT=Path(__file__).resolve().parents[1]
-CANONICAL=['README.md','HISTORY.md','THEORY.md','MODELS.md','LIMITS.md','VISUALIZATION.md']
+CANONICAL=['README.md','HISTORY.md','MODELS.md','LIMITS.md','VISUALIZATION.md',
+           'theory/README.md','theory/PHYSICS.md','theory/MATH.md','theory/OBSERVATION.md',
+           'docs/EXPERIMENTS.md','docs/VALIDATION.md','BENCHMARK.md']
 LINK=re.compile(r'!?\[[^\]\n]*\]\(([^\s)]+)\)')
 
 

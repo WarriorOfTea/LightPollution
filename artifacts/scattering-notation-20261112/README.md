@@ -30,7 +30,7 @@ uv run python scripts/audit_scattering.py
 
 ## Документация и PDF
 
-LaTeX-источники: [THEORY](../../THEORY.md), [MODELS](../../MODELS.md).
+LaTeX-источники: [THEORY](../../theory/README.md), [MODELS](../../MODELS.md).
 Для чтения можно построить общую копию:
 
 ```bash

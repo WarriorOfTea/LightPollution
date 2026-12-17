@@ -11,7 +11,8 @@ import sys
 from lightpollution.adapters.storage import file_hash,write_json
 
 ROOT=Path(__file__).resolve().parents[1]
-DOCUMENTS=['THEORY.md','MODELS.md','LIMITS.md','VISUALIZATION.md']
+THEORY=['theory/README.md','theory/PHYSICS.md','theory/MATH.md','theory/OBSERVATION.md']
+DOCUMENTS=[*THEORY,'MODELS.md','LIMITS.md','VISUALIZATION.md']
 PROTECTED=r'```[^\n]*\n[\s\S]*?\n```|`[^`\n]*`|\$\$[\s\S]*?\$\$|\$[^$\n]+\$'
 TOKEN=re.compile('('+PROTECTED+r')|(!?\[[^\]\n]*\]\()([^\s)]+)(\))')
 
@@ -20,10 +21,7 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output',type=Path,default=ROOT/'scratch/documentation-export')
     args=parser.parse_args();output=args.output.resolve();output.mkdir(parents=True,exist_ok=True)
-    chunks=['# LightPollution: теория, модели, ограничения и изображения\n'
-        '> Дата создания: '+date.today().isoformat()+'\n\n'
-        'Я экспортирую канонические документы для последовательного чтения. '
-        'Редактируемые оригиналы остаются в корне репозитория.\n']
+    chunks=['# LightPollution — теория, модели и границы применимости\n']
     records=[];blocks=[];formulas=[]
     for name in DOCUMENTS:
         source=ROOT/name;raw=source.read_text()
